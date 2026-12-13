@@ -20,6 +20,7 @@ Kullanım:
 """
 
 import io
+import math
 import random
 import sys
 import time
@@ -67,6 +68,65 @@ KUTU_BOYUTLARI = [
     (22, 36, 7, 11),
 ]
 
+# Pencere / görev çubuğu simgesi (64x64 PNG, base64). Ayrı dosya gerekmez.
+SIMGE_PNG = (
+    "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"
+)
+
 
 # ----------------------------------------------------------------------
 # ÖZEL DÜĞME
@@ -93,6 +153,155 @@ class Dugme(tk.Label):
         """Düğmenin normal rengini değiştirir."""
         self.normal = bg
         self.config(bg=bg, fg=fg)
+
+
+# ----------------------------------------------------------------------
+# KATEGORİ SİMGELERİ (Canvas ile çizilir, ayrı resim dosyası gerekmez)
+# ----------------------------------------------------------------------
+
+def _cizgi(c, *noktalar, r, g=2.5):
+    c.create_line(*noktalar, fill=r, width=g, capstyle="round", joinstyle="round")
+
+
+def _kapali(c, *noktalar, r, g=2.5):
+    c.create_polygon(*noktalar, outline=r, fill="", width=g, joinstyle="round")
+
+
+def ikon_atasozu(c, r):          # konuşma balonu
+    _kapali(c, 6, 8, 38, 8, 38, 28, 25, 28, 15, 37, 16, 28, 6, 28, r=r)
+    _cizgi(c, 16, 15, 14, 21, r=r, g=3.5)
+    _cizgi(c, 25, 15, 23, 21, r=r, g=3.5)
+
+
+def ikon_kamera(c, r):           # sinema kamerası
+    c.create_oval(8, 3, 21, 16, outline=r, width=2.5)
+    c.create_oval(22, 3, 35, 16, outline=r, width=2.5)
+    c.create_rectangle(5, 18, 30, 37, outline=r, width=2.5)
+    _kapali(c, 30, 24, 40, 19, 40, 36, 30, 31, r=r)
+
+
+def ikon_tv(c, r):               # televizyon
+    c.create_rectangle(5, 13, 39, 36, outline=r, width=2.5)
+    _cizgi(c, 14, 4, 22, 13, 30, 4, r=r)
+    _cizgi(c, 14, 41, 30, 41, r=r)
+    _cizgi(c, 11, 19, 11, 28, r=r)
+
+
+def ikon_kitap(c, r):            # açık kitap
+    _kapali(c, 4, 10, 22, 14, 22, 38, 4, 34, r=r)
+    _kapali(c, 40, 10, 22, 14, 22, 38, 40, 34, r=r)
+    _cizgi(c, 9, 19, 17, 21, r=r)
+    _cizgi(c, 9, 26, 17, 28, r=r)
+    _cizgi(c, 27, 21, 35, 19, r=r)
+    _cizgi(c, 27, 28, 35, 26, r=r)
+
+
+def ikon_tuy(c, r):              # tüy kalem (şiir)
+    _kapali(c, 38, 5, 26, 6, 16, 13, 12, 24, 15, 29, 25, 27, 33, 18, r=r)
+    _cizgi(c, 6, 40, 29, 19, r=r)
+
+
+def ikon_tapinak(c, r):          # antik tapınak (felsefe)
+    _kapali(c, 22, 5, 40, 15, 4, 15, r=r)
+    for x in (10, 18, 26, 34):
+        _cizgi(c, x, 19, x, 33, r=r)
+    _cizgi(c, 5, 37, 39, 37, r=r, g=3.5)
+
+
+def ikon_buyume(c, r):           # yükselen sütunlar ve ok (kişisel gelişim)
+    c.create_rectangle(6, 28, 14, 38, outline=r, width=2.5)
+    c.create_rectangle(18, 21, 26, 38, outline=r, width=2.5)
+    c.create_rectangle(30, 14, 38, 38, outline=r, width=2.5)
+    c.create_line(5, 17, 20, 6, fill=r, width=2.5, capstyle="round",
+                  arrow="last", arrowshape=(9, 11, 4))
+
+
+def ikon_simsek(c, r):           # şimşek (mitoloji)
+    _kapali(c, 27, 3, 11, 24, 21, 24, 16, 41, 35, 17, 25, 17, 31, 3, r=r)
+
+
+def ikon_kumanda(c, r):          # oyun kumandası
+    _kapali(c, 8, 14, 36, 14, 41, 31, 37, 37, 29, 31, 15, 31, 7, 37, 3, 31, r=r)
+    _cizgi(c, 13, 19, 13, 27, r=r)
+    _cizgi(c, 9, 23, 17, 23, r=r)
+    c.create_oval(27, 18, 32, 23, outline=r, width=2.5)
+    c.create_oval(32, 23, 37, 28, outline=r, width=2.5)
+
+
+def ikon_nota(c, r):             # müzik notası
+    c.create_oval(8, 28, 18, 36, outline=r, width=2.5)
+    c.create_oval(26, 24, 36, 32, outline=r, width=2.5)
+    _cizgi(c, 17, 31, 17, 10, r=r)
+    _cizgi(c, 35, 27, 35, 6, r=r)
+    _cizgi(c, 17, 10, 35, 6, r=r, g=4)
+
+
+def ikon_kumsaati(c, r):         # kum saati (bilim & tarih)
+    _kapali(c, 10, 5, 34, 5, 22, 22, r=r)
+    _kapali(c, 22, 22, 34, 39, 10, 39, r=r)
+    _cizgi(c, 8, 5, 36, 5, r=r, g=3.5)
+    _cizgi(c, 8, 39, 36, 39, r=r, g=3.5)
+
+
+def ikon_yildiz(c, r):           # yıldız (ünlü sözler / bilinmeyen kategori)
+    noktalar = []
+    for i in range(10):
+        aci = -math.pi / 2 + i * math.pi / 5
+        yaricap = 18 if i % 2 == 0 else 8
+        noktalar += [22 + yaricap * math.cos(aci), 23 + yaricap * math.sin(aci)]
+    _kapali(c, *noktalar, r=r)
+
+
+def ikon_zar(c, r):              # zar (karışık)
+    c.create_rectangle(6, 6, 38, 38, outline=r, width=2.5)
+    for x, y in ((14, 14), (30, 14), (22, 22), (14, 30), (30, 30)):
+        c.create_oval(x - 2.5, y - 2.5, x + 2.5, y + 2.5, fill=r, outline=r)
+
+
+# Kategori adı -> (simge çizen fonksiyon, simge rengi)
+KATEGORI_IKONLARI = {
+    "Atasözleri": (ikon_atasozu, "#ffcc66"),
+    "Film replikleri": (ikon_kamera, "#ff8a8a"),
+    "Dizi replikleri": (ikon_tv, "#7fd4ff"),
+    "Edebiyat": (ikon_kitap, "#c9a0ff"),
+    "Şiir": (ikon_tuy, "#ff9ecf"),
+    "Felsefe": (ikon_tapinak, "#9fb4ff"),
+    "Kişisel gelişim": (ikon_buyume, "#4cd7a0"),
+    "Mitoloji": (ikon_simsek, "#ffd24d"),
+    "Oyun replikleri": (ikon_kumanda, "#7ef0c9"),
+    "Şarkı sözleri": (ikon_nota, "#ff9f6b"),
+    "Bilim & Tarih": (ikon_kumsaati, "#8fd3c8"),
+    "Ünlü Sözler": (ikon_yildiz, "#f5e27a"),
+    "Karışık": (ikon_zar, "#ffffff"),
+}
+VARSAYILAN_IKON = (ikon_yildiz, "#9fb4ff")   # kendi eklediğin yeni kategoriler için
+
+
+class KategoriKarti(tk.Frame):
+    """Solda simgesi, sağda adı olan tıklanabilir kategori kutusu."""
+
+    def __init__(self, ana, ad, komut, bg=PANEL2, hover=HOVER, genislik=232, yukseklik=84):
+        super().__init__(ana, bg=bg, width=genislik, height=yukseklik, cursor="hand2")
+        self.pack_propagate(False)
+        self.normal = bg
+        self.hover = hover
+        self.komut = komut
+        ikon, renk = KATEGORI_IKONLARI.get(ad, VARSAYILAN_IKON)
+        self.tuval = tk.Canvas(self, width=44, height=44, bg=bg, highlightthickness=0)
+        self.tuval.pack(side="left", padx=(18, 10))
+        ikon(self.tuval, renk)
+        self.etiket = tk.Label(self, text=ad, font=(FONT, 13, "bold"), bg=bg, fg=YAZI,
+                               wraplength=135, justify="left", anchor="w")
+        self.etiket.pack(side="left", fill="x", expand=True, padx=(0, 10))
+        for parca in (self, self.tuval, self.etiket):
+            parca.bind("<Enter>", lambda e: self._renk(self.hover))
+            parca.bind("<Leave>", lambda e: self._renk(self.normal))
+            parca.bind("<Button-1>", lambda e: self.komut())
+
+    def _renk(self, bg):
+        self.config(bg=bg)
+        self.tuval.config(bg=bg)
+        self.etiket.config(bg=bg)
 
 
 # ----------------------------------------------------------------------
@@ -129,6 +338,11 @@ class KriptogramArayuz:
     def __init__(self, kok):
         self.kok = kok
         kok.title("Kriptogram")
+        try:
+            self.simge = tk.PhotoImage(data=SIMGE_PNG)   # referans tutulmazsa simge kaybolur
+            kok.iconphoto(True, self.simge)
+        except tk.TclError:
+            pass   # simge yüklenemezse oyun yine de çalışır
         yukseklik = min(780, kok.winfo_screenheight() - 80)
         kok.geometry(f"1040x{yukseklik}")
         kok.minsize(900, 600)
@@ -148,6 +362,7 @@ class KriptogramArayuz:
         self.zamanlayici = None
         self.ekran = "menu"
         self.oyuncu = "Anonim"      # skorların kaydedileceği isim
+        self.sonuc = None           # biten oyunun sonucu (sonuç ekranını tekrar açmak için)
 
         kok.bind("<Key>", self.tus_basildi)
         self.oyuncu_ekrani(ilk=True)
@@ -232,8 +447,8 @@ class KriptogramArayuz:
             ("Çıkış", self.kok.destroy, PANEL2),
         ]
         for metin, komut, renk in secenekler:
-            Dugme(kutu, metin, komut, bg=renk, font=(FONT, 14, "bold"),
-                  pady=12, genislik=22).pack(pady=6)
+            Dugme(kutu, metin, komut, bg=renk, font=(FONT, 16, "bold"),
+                  pady=16, genislik=26).pack(pady=7)
 
     # ------------------------------------------------------------------
     # Kategori ve zorluk seçimi
@@ -249,16 +464,13 @@ class KriptogramArayuz:
 
         kategoriler = list(oyun.SOZLER.keys())
         for i, ad in enumerate(kategoriler):
-            Dugme(izgara, ad,
-                  lambda a=ad: self.zorluk_ekrani(a),
-                  font=(FONT, 13, "bold"), pady=20, genislik=18
-                  ).grid(row=i // 4, column=i % 4, padx=8, pady=8)
+            KategoriKarti(izgara, ad, lambda a=ad: self.zorluk_ekrani(a)
+                          ).grid(row=i // 4, column=i % 4, padx=8, pady=8)
 
         i = len(kategoriler)
-        Dugme(izgara, "Karışık",
-              lambda: self.zorluk_ekrani(random.choice(kategoriler)),
-              bg=VURGU, hover=VURGU, font=(FONT, 13, "bold"), pady=20, genislik=18
-              ).grid(row=i // 4, column=i % 4, padx=8, pady=8)
+        KategoriKarti(izgara, "Karışık", lambda: self.zorluk_ekrani(random.choice(kategoriler)),
+                      bg=VURGU, hover="#8aa3ff"
+                      ).grid(row=i // 4, column=i % 4, padx=8, pady=8)
 
     def zorluk_ekrani(self, kategori):
         self.temizle()
@@ -269,18 +481,19 @@ class KriptogramArayuz:
         kartlar.place(relx=0.5, rely=0.5, anchor="center")
 
         for anahtar, ayar in oyun.ZORLUKLAR.items():
-            kart = tk.Frame(kartlar, bg=PANEL, padx=22, pady=20)
-            kart.pack(side="left", padx=12)
+            kart = tk.Frame(kartlar, bg=PANEL, padx=34, pady=28)
+            kart.pack(side="left", padx=14)
             renk = ZORLUK_RENKLERI.get(ayar["ad"], VURGU)
-            tk.Label(kart, text=ayar["ad"], font=(FONT, 22, "bold"), bg=PANEL, fg=renk
-                     ).pack(pady=(0, 10))
+            tk.Label(kart, text=ayar["ad"], font=(FONT, 26, "bold"), bg=PANEL, fg=renk
+                     ).pack(pady=(0, 12))
             ozet = (f"{ayar['acik_harf']} açık harf\n"
                     f"{ayar['ipucu']} ipucu hakkı\n"
                     f"Puan x{ayar['carpan']}")
-            tk.Label(kart, text=ozet, font=(FONT, 12), bg=PANEL, fg=SOLUK, justify="center"
-                     ).pack(pady=(0, 16))
+            tk.Label(kart, text=ozet, font=(FONT, 14), bg=PANEL, fg=SOLUK, justify="center"
+                     ).pack(pady=(0, 20))
             Dugme(kart, "Başla", lambda k=anahtar, c=kategori: self.oyun_baslat(c, k),
-                  bg=renk, fg=ARKA, hover=renk, genislik=12).pack()
+                  bg=renk, fg=ARKA, hover=renk, genislik=14, pady=12,
+                  font=(FONT, 13, "bold")).pack()
 
     # ------------------------------------------------------------------
     # Oyun ekranı
@@ -290,6 +503,7 @@ class KriptogramArayuz:
         self.durum = oyun.oyun_hazirla(kategori, zorluk_anahtari)
         self.bitti = False
         self.secili = None
+        self.sonuc = None
         self.oyun_ekrani()
 
     def oyun_ekrani(self):
@@ -354,11 +568,12 @@ class KriptogramArayuz:
             Dugme(self.aksiyon, metin, komut).pack(side="left", padx=6)
 
     def bitis_dugmeleri(self):
-        """Oyun bitince Yeni Oyun / Ana Menü düğmelerini gösterir."""
+        """Oyun bitince Sonucu Göster / Yeni Oyun / Skor Tablosu / Ana Menü düğmelerini gösterir."""
         for parca in self.aksiyon.winfo_children():
             parca.destroy()
-        Dugme(self.aksiyon, "Yeni Oyun", self.kategori_ekrani, bg=VURGU, hover=VURGU
+        Dugme(self.aksiyon, "Sonucu Göster", self.sonucu_goster, bg=VURGU, hover=VURGU
               ).pack(side="left", padx=6)
+        Dugme(self.aksiyon, "Yeni Oyun", self.kategori_ekrani).pack(side="left", padx=6)
         Dugme(self.aksiyon, "Skor Tablosu", self.skor_ekrani).pack(side="left", padx=6)
         Dugme(self.aksiyon, "Ana Menü", self.ana_menu).pack(side="left", padx=6)
 
@@ -434,8 +649,8 @@ class KriptogramArayuz:
 
         self.sayac_var.set(f"İpucu: {d['ipucu_hakki']}     Hata: {d['hata']}")
 
-    def mesaj_goster(self, metin, renk=SOLUK):
-        self.mesaj.config(text=metin, fg=renk)
+    def mesaj_goster(self, metin, renk=SOLUK, boyut=12, kalin=False):
+        self.mesaj.config(text=metin, fg=renk, font=(FONT, boyut, "bold" if kalin else "normal"))
 
     def tik(self):
         """Süre sayacını yarım saniyede bir günceller."""
@@ -598,11 +813,13 @@ class KriptogramArayuz:
             d["tahmin"][harf] = d["cozum"][harf]
         self.secili = None
         self.yenile()
-        mesaj = "Pes ettin. Çözüm yukarıda görünüyor."
+        self.sonuc = {"kazandi": False, "puan": None, "sure": time.time() - d["baslangic"]}
         if d["kaynak"]:
-            mesaj += f"  Kaynak: {d['kaynak']}"
-        self.mesaj_goster(mesaj, UYARI)
+            self.mesaj_goster(f"Kaynak: {d['kaynak']}", ALTIN, 18, True)
+        else:
+            self.mesaj_goster("Pes ettin. Çözüm yukarıda görünüyor.", UYARI, 14, True)
         self.bitis_dugmeleri()
+        self.sonuc_penceresi()
 
     def menuye_don(self):
         if not self.bitti:
@@ -632,35 +849,54 @@ class KriptogramArayuz:
 
         self.secili = None
         self.yenile()
-        self.mesaj_goster("Tebrikler! Şifreyi çözdün.", IYI)
+        self.sonuc = {"kazandi": True, "puan": puan, "sure": sure}
+        if d["kaynak"]:
+            self.mesaj_goster(f"Kaynak: {d['kaynak']}", ALTIN, 18, True)
+        else:
+            self.mesaj_goster("Tebrikler! Şifreyi çözdün.", IYI, 14, True)
         self.bitis_dugmeleri()
-        self.kazanma_penceresi(puan, sure)
+        self.sonuc_penceresi()
 
-    def kazanma_penceresi(self, puan, sure):
-        """Sonuçları gösterir (skor zaten oyuncu adıyla kaydedilmiştir)."""
+    def sonucu_goster(self):
+        """'Sonucu Göster' düğmesi: kapatılan sonuç ekranını yeniden açar."""
+        if self.sonuc and not self.modal:
+            self.sonuc_penceresi()
+
+    def sonuc_penceresi(self):
+        """Çözümü, kaynağı ve (kazandıysan) puanı büyük bir pencerede gösterir."""
         d = self.durum
+        s = self.sonuc
         self.modal = True
         pencere = tk.Toplevel(self.kok)
-        pencere.title("Tebrikler!")
+        pencere.title("Tebrikler!" if s["kazandi"] else "Çözüm")
         pencere.configure(bg=PANEL)
         pencere.resizable(False, False)
         pencere.transient(self.kok)
+        pencere.minsize(720, 380)
 
-        tk.Label(pencere, text="TEBRİKLER!", font=(FONT, 24, "bold"),
-                 bg=PANEL, fg=IYI).pack(padx=40, pady=(24, 6))
-        tk.Label(pencere, text=d["duz"], font=(FONT, 12), bg=PANEL, fg=YAZI,
-                 wraplength=440, justify="center").pack(padx=30, pady=(0, 4))
+        baslik, renk = ("TEBRİKLER!", IYI) if s["kazandi"] else ("ÇÖZÜM", UYARI)
+        tk.Label(pencere, text=baslik, font=(FONT, 34, "bold"), bg=PANEL, fg=renk
+                 ).pack(padx=50, pady=(28, 10))
+        tk.Label(pencere, text=d["duz"], font=(FONT, 16), bg=PANEL, fg=YAZI,
+                 wraplength=640, justify="center").pack(padx=40, pady=(0, 10))
         if d["kaynak"]:
-            tk.Label(pencere, text=f"- {d['kaynak']}", font=(FONT, 11, "italic"),
-                     bg=PANEL, fg=SOLUK).pack()
-        istatistik = (f"Süre: {oyun.sure_yaz(sure)}    Hata: {d['hata']}    "
-                      f"İpucu: {d['ipucu_kullanilan']}    Kontrol: {d['kontrol_sayisi']}")
-        tk.Label(pencere, text=istatistik, font=(FONT, 11), bg=PANEL, fg=SOLUK
-                 ).pack(pady=(12, 0))
-        tk.Label(pencere, text=f"PUAN: {puan}", font=(FONT, 26, "bold"),
-                 bg=PANEL, fg=ALTIN).pack(pady=(6, 6))
-        tk.Label(pencere, text=f"Skorun \"{self.oyuncu}\" adıyla kaydedildi.",
-                 font=(FONT, 11), bg=PANEL, fg=SOLUK).pack(pady=(0, 14))
+            # Kaynak, söz metninden daha büyük ve dikkat çekici
+            tk.Label(pencere, text=f"— {d['kaynak']}", font=(FONT, 22, "bold"),
+                     bg=PANEL, fg=ALTIN, wraplength=640, justify="center"
+                     ).pack(padx=40, pady=(0, 14))
+
+        if s["kazandi"]:
+            istatistik = (f"Süre: {oyun.sure_yaz(s['sure'])}     Hata: {d['hata']}     "
+                          f"İpucu: {d['ipucu_kullanilan']}     Kontrol: {d['kontrol_sayisi']}")
+            tk.Label(pencere, text=istatistik, font=(FONT, 13), bg=PANEL, fg=SOLUK
+                     ).pack(pady=(6, 0))
+            tk.Label(pencere, text=f"PUAN: {s['puan']}", font=(FONT, 34, "bold"),
+                     bg=PANEL, fg=ALTIN).pack(pady=(6, 4))
+            tk.Label(pencere, text=f"Skorun \"{self.oyuncu}\" adıyla kaydedildi.",
+                     font=(FONT, 12), bg=PANEL, fg=SOLUK).pack(pady=(0, 18))
+        else:
+            tk.Label(pencere, text="Pes ettiğin için bu oyunun skoru kaydedilmedi.",
+                     font=(FONT, 12), bg=PANEL, fg=SOLUK).pack(pady=(8, 18))
 
         def kapat():
             self.modal = False
@@ -671,9 +907,12 @@ class KriptogramArayuz:
             self.skor_ekrani()
 
         dugmeler = tk.Frame(pencere, bg=PANEL)
-        dugmeler.pack(pady=(0, 22))
-        Dugme(dugmeler, "Skor Tablosu", skora_git).pack(side="left", padx=6)
-        Dugme(dugmeler, "Tamam", kapat, bg=VURGU, hover=VURGU).pack(side="left", padx=6)
+        dugmeler.pack(pady=(0, 28))
+        if s["kazandi"]:
+            Dugme(dugmeler, "Skor Tablosu", skora_git, font=(FONT, 13, "bold"),
+                  padx=26, pady=11).pack(side="left", padx=8)
+        Dugme(dugmeler, "Tamam", kapat, bg=VURGU, hover=VURGU, font=(FONT, 13, "bold"),
+              padx=34, pady=11).pack(side="left", padx=8)
 
         pencere.protocol("WM_DELETE_WINDOW", kapat)
         pencere.update_idletasks()
@@ -775,6 +1014,12 @@ class KriptogramArayuz:
 def main():
     # Windows'ta yüksek çözünürlüklü ekranlarda yazıların net görünmesi için
     if sys.platform == "win32":
+        try:
+            import ctypes
+            # Görev çubuğunda Python'un simgesi yerine oyunun kendi simgesi görünsün
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("kriptogram.oyunu")
+        except Exception:
+            pass
         try:
             import ctypes
             ctypes.windll.shcore.SetProcessDpiAwareness(1)

@@ -4,7 +4,6 @@ Python ile geliştirdiğim, **Programlamaya Giriş** dersi dönem projesi olan b
 
 - **Hazırlayan:** Zeynep KARA
 
-
 ## Oyun Nedir?
 
 Kriptogramda bir sözün her harfi başka bir harfle değiştirilir (örneğin A yerine K, B yerine M). Oyuncu, şifreli metne bakıp hangi harfin hangisine karşılık geldiğini tahmin ederek sözü çözmeye çalışır. Bu oyunda aynı harf her zaman aynı harfe dönüşür ve hiçbir harf kendisine dönüşmez.
@@ -12,11 +11,13 @@ Kriptogramda bir sözün her harfi başka bir harfle değiştirilir (örneğin A
 ## Özellikler
 
 - **İki sürüm:** Pencereli arayüz (Tkinter) ve terminal sürümü
-- **10 kategori:** Atasözleri, Film replikleri, Dizi replikleri, Edebiyat, Şiir, Felsefe, Kişisel gelişim, Mitoloji, Oyun replikleri, Şarkı sözleri (ve rastgele seçen "Karışık" mod)
+- **11 kategori:** Atasözleri, Film replikleri, Dizi replikleri, Edebiyat, Şiir, Felsefe, Kişisel gelişim, Mitoloji, Oyun replikleri, Şarkı sözleri, Bilim & Tarih (ve rastgele seçen "Karışık" mod)
 - **3 zorluk seviyesi:** Kolay, Orta, Zor (açık harf sayısı, ipucu hakkı ve puan çarpanı değişir)
 - **Yardımcı araçlar:** İpucu, Kontrol Et (yanlışları bulup siler), Harf Frekansı, Sıfırla (tüm atamaları siler), harf silme
 - **Skor tablosu:** `skorlar.json` dosyasında kalıcı, zorluğa göre filtrelenebilir
 - **Oyuncu adı:** Oyun açılırken bir kez sorulur, skorlar bu adla otomatik kaydedilir (ana menüden değiştirilebilir)
+- **Kategori simgeleri:** Her kategorinin kendine ait simgesi vardır (film için kamera, edebiyat için kitap vb.)
+- **Sonuç ekranı:** Çözüm, kaynak ve puan büyük bir pencerede gösterilir; pencere kapatılsa bile "Sonucu Göster" düğmesiyle yeniden açılır
 - **Türkçe desteği:** `i/İ`, `ı/I` büyük-küçük harf dönüşümü ve 29 harflik Türk alfabesi doğru işlenir
 - Sözlerin kaynakları (film adı, yazar vb.) oyun bitince gösterilir
 
@@ -40,6 +41,8 @@ python arayuz.py
 ```
 python main.py
 ```
+
+**Windows'ta tek tıkla:** `Oyunu_Baslat.bat` dosyasına çift tıklayarak da arayüzlü sürümü açabilirsiniz.
 
 > Not: Arayüzlü sürümü Jupyter Notebook içinde değil, terminalden (Anaconda Prompt, CMD vb.) veya Spyder / VS Code gibi bir editörden çalıştırın. Linux'ta Tkinter eksikse `sudo apt install python3-tk` ile kurulabilir.
 
@@ -82,13 +85,14 @@ Puan = (1000 - süre(sn) - 25 x hata - 100 x ipucu - 50 x kontrol) x zorluk çar
 ```
 main.py        # Oyun mantığı (şifre üretme, puan, skor, söz havuzu) + terminal sürümü
 arayuz.py      # Tkinter arayüzü; oyun mantığı için main.py'yi kullanır
+Oyunu_Baslat.bat  # Windows'ta oyunu tek tıkla açar
 skorlar.json   # Oyun oynandıkça otomatik oluşur
 README.md
 ```
 
 ## Geliştirme Sürecinde Yapay Zeka Kullanımı
 
-Projeyi geliştirirken yapay zeka aracı olarak **Claude (Anthropic)** kullandım. Yardım aldığım bir diğer yapay zeka aracı da **Gemini** oldu. Süreci yapay zeka ile birlikte şu aşamalarda yürüttüm:
+Projeyi geliştirirken yapay zeka aracı olarak **Claude (Anthropic)** kullandım. Bir diğer yapay zeka aracı olan Gemini ile gerekli düzenlemeleri yaparken kategoriler için sözler araştırırken destek aldım. Oyunumda bulunan birkaç kategori başlığı yapay zeka araçları için telif sorunu çıkarttığından sorunumu telif konusunda engellemeleri olmayan Deepseek yapay zeka aracı ile birlikte çözdük. Süreci yapay zeka ile birlikte şu aşamalarda yürüttüm:
 
 | Aşama | Ne yaptım / yapay zeka ne yaptı |
 |---|---|
