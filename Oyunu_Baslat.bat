@@ -2,6 +2,17 @@
 rem Kriptogram oyununu tek tikla acar (Windows). Bu dosya arayuz.py ile ayni klasorde olmali.
 cd /d "%~dp0"
 
+if not exist "arayuz.py" (
+    echo arayuz.py bulunamadi.
+    echo.
+    echo Zip dosyasini acmadan calistirdiniz. Once zip dosyasini bir klasore cikartin:
+    echo sag tik, Tumunu ayikla veya Dizine cikart. Sonra cikan klasordeki
+    echo Oyunu_Baslat.bat dosyasini calistirin.
+    echo.
+    pause
+    exit /b 1
+)
+
 set "PY="
 if exist "%USERPROFILE%\anaconda3\python.exe" set "PY=%USERPROFILE%\anaconda3\python.exe"
 if not defined PY if exist "%USERPROFILE%\miniconda3\python.exe" set "PY=%USERPROFILE%\miniconda3\python.exe"

@@ -44,6 +44,8 @@ python main.py
 
 **Windows'ta tek tıkla:** `Oyunu_Baslat.bat` dosyasına çift tıklayarak da arayüzlü sürümü açabilirsiniz.
 
+> ZIP olarak indirdiyseniz önce dosyaları bir klasöre **çıkarın** (sağ tık → Tümünü ayıkla / Dizine çıkart). Arşiv programının içinden doğrudan çalıştırırsanız `arayuz.py` bulunamaz.
+
 > Not: Arayüzlü sürümü Jupyter Notebook içinde değil, terminalden (Anaconda Prompt, CMD vb.) veya Spyder / VS Code gibi bir editörden çalıştırın. Linux'ta Tkinter eksikse `sudo apt install python3-tk` ile kurulabilir.
 
 ## Nasıl Oynanır?
