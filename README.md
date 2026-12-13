@@ -3,7 +3,7 @@
 Python ile geliştirdiğim, **Programlamaya Giriş** dersi dönem projesi olan bir kriptogram (şifre çözme) oyunu.
 
 - **Hazırlayan:** Zeynep KARA
-- **Öğrenci No:** B234400015
+
 
 ## Oyun Nedir?
 
